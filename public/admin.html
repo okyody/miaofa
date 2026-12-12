@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>店主后台 · 秒发 MIAOFA</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="kit/lk-ui.css"><link rel="stylesheet" href="styles.css">
+<script src="kit/lk-motion.js" defer></script><script src="js/common.js" defer></script><script src="js/admin.js" defer></script>
+</head>
+<body data-page="admin">
+<header id="site-header"></header>
+<main>
+<section class="wrap" id="loading-view"><p class="empty">正在读取登录状态…</p></section>
+
+<section class="section admin-login-sec" id="login-view" hidden><div class="wrap admin-grid">
+  <div><span class="eyebrow">店主后台</span><h1>上架、补货、<br>对账，<span class="hl">一处搞定。</span></h1>
+    <p class="lead">只有店主账户可以进入后台。登录后可以管理商品、分类、卡密库存，并查看全部订单与销售额。</p>
+    <ul class="adm-feats"><li>▣ <div><b>商品管理</b>新增、编辑、上下架与删除</div></li><li>◆ <div><b>卡密库存</b>批量粘贴导入，自动去重</div></li><li>▤ <div><b>订单对账</b>按状态、订单号、邮箱筛选</div></li></ul></div>
+  <div class="panel adm-login-card">
+    <h2 style="font-size:2rem">店主登录</h2>
+    <p class="muted">请使用店主邮箱登录，买家账户无法进入后台。初始密码在首次启动服务时打印在控制台。</p>
+    <form id="login-form" novalidate>
+      <div class="field"><label for="lg-email">店主邮箱</label><input class="input" id="lg-email" type="email" autocomplete="email" required placeholder="owner@miaofa.shop"></div>
+      <div class="field"><label for="lg-pass">密码</label><input class="input" id="lg-pass" type="password" autocomplete="current-password" required></div>
+      <p class="form-msg" id="login-msg" role="alert"></p>
+      <button class="btn btn-primary" id="login-btn" type="submit" style="width:100%">登录后台</button>
+    </form>
+    <div class="denied" id="denied" hidden><b>该账户没有店主权限</b><p>当前登录的是买家账户 <span id="denied-email"></span>，请退出后使用店主邮箱登录。</p><button class="btn btn-ghost btn-sm" type="button" data-signout>退出当前账户</button></div>
+  </div>
+</div></section>
+
+<section class="section" id="dash-view" hidden><div class="wrap">
+  <div class="admin-top">
+    <div><span class="eyebrow">店主后台</span><h1 class="admin-title">商品与库存</h1><p class="muted" id="who">已登录</p></div>
+    <div class="admin-actions"><a class="btn btn-ghost btn-sm" href="products.html">查看前台</a><a class="btn btn-ghost btn-sm" href="account.html">修改密码</a><button class="btn btn-ghost btn-sm" type="button" data-signout>退出</button></div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><span>商品总数</span><b id="k-products">0</b></div>
+    <div class="kpi"><span>在售 / 缺货</span><b><span id="k-on">0</span> / <span id="k-out">0</span></b></div>
+    <div class="kpi"><span>可用卡密</span><b id="k-cards">0</b></div>
+    <div class="kpi"><span>已付订单 · 销售额</span><b><span id="k-paid">0</span> · <span id="k-revenue">¥0</span></b></div>
+  </div>
+  <div class="admin-tabs" role="tablist" aria-label="管理内容">
+    <button class="chip" role="tab" data-tab="products" aria-pressed="true">商品管理</button>
+    <button class="chip" role="tab" data-tab="cards" aria-pressed="false">卡密库存</button>
+    <button class="chip" role="tab" data-tab="categories" aria-pressed="false">分类管理</button>
+    <button class="chip" role="tab" data-tab="orders" aria-pressed="false">订单记录</button>
+  </div>
+
+  <div class="panel admin-pane" id="pane-products">
+    <div class="admin-bar">
+      <div class="search"><label class="sr-only" for="p-search">搜索商品</label><input class="input" id="p-search" type="search" placeholder="搜索商品名称"></div>
+      <label class="sr-only" for="p-filter">按分类筛选</label><select class="select" id="p-filter"><option value="all">全部分类</option></select>
+      <button class="btn btn-primary btn-sm" type="button" id="p-new">＋ 新增商品</button>
+    </div>
+    <div class="table-wrap"><table class="admin-table"><thead><tr><th>商品</th><th>分类</th><th>售价</th><th>可售 / 锁定 / 已售</th><th>状态</th><th>操作</th></tr></thead><tbody id="p-rows"><tr><td colspan="6" class="empty">正在加载…</td></tr></tbody></table></div>
+  </div>
+
+  <div class="panel admin-pane" id="pane-cards" hidden>
+    <h2 class="pane-title">导入卡密</h2>
+    <p class="muted">每行一张卡密，也可以用英文逗号分隔。同一商品下重复的卡密会自动跳过。</p>
+    <form class="inventory-form" id="card-form" novalidate>
+      <div class="field"><label for="c-product">商品</label><select class="input" id="c-product" required></select></div>
+      <div class="field"><label for="c-codes">卡密</label><textarea class="input" id="c-codes" rows="4" placeholder="ABCD-1234-EFGH&#10;IJKL-5678-MNOP"></textarea></div>
+      <button class="btn btn-primary" id="c-btn" type="submit">导入卡密</button>
+    </form>
+    <p class="form-msg" id="c-msg" role="alert"></p>
+    <div class="admin-bar" style="margin-top:22px">
+      <label class="sr-only" for="cf-product">筛选商品</label><select class="select" id="cf-product"><option value="">全部商品</option></select>
+      <label class="sr-only" for="cf-status">筛选状态</label><select class="select" id="cf-status"><option value="">全部状态</option><option value="available">可用</option><option value="reserved">已锁定</option><option value="sold">已售出</option></select>
+      <div class="search"><label class="sr-only" for="cf-q">搜索卡密</label><input class="input" id="cf-q" type="search" placeholder="搜索卡密"></div>
+    </div>
+    <div class="table-wrap"><table class="admin-table"><thead><tr><th>卡密</th><th>商品</th><th>状态</th><th>订单</th><th>导入时间</th><th>操作</th></tr></thead><tbody id="c-rows"></tbody></table></div>
+    <div class="pager" id="c-pager"></div>
+  </div>
+
+  <div class="panel admin-pane" id="pane-categories" hidden>
+    <h2 class="pane-title" id="cat-title">新增分类</h2>
+    <form class="cat-form" id="cat-form" novalidate>
+      <input type="hidden" id="cat-edit">
+      <div class="field"><label for="cat-name">分类名称</label><input class="input" id="cat-name" required maxlength="30" placeholder="例如：软件激活码"></div>
+      <div class="field"><label for="cat-id">英文标识</label><input class="input" id="cat-id" required maxlength="40" placeholder="software"></div>
+      <div class="field"><label for="cat-icon">图标</label><input class="input" id="cat-icon" maxlength="4" value="◇"></div>
+      <div class="field"><label for="cat-sort">排序</label><input class="input" id="cat-sort" type="number" value="0"></div>
+      <button class="btn btn-primary" id="cat-btn" type="submit">添加分类</button>
+    </form>
+    <p class="form-msg" id="cat-msg" role="alert"></p>
+    <ul class="category-list" id="cat-list"></ul>
+  </div>
+
+  <div class="panel admin-pane" id="pane-orders" hidden>
+    <div class="admin-bar">
+      <label class="sr-only" for="o-status">订单状态</label><select class="select" id="o-status"><option value="">全部状态</option><option value="paid">已付款</option><option value="pending">待支付</option><option value="expired">已超时</option><option value="cancelled">已取消</option></select>
+      <div class="search"><label class="sr-only" for="o-q">搜索订单</label><input class="input" id="o-q" type="search" placeholder="搜索订单号或邮箱"></div>
+    </div>
+    <div class="table-wrap"><table class="admin-table"><thead><tr><th>订单号</th><th>商品</th><th>邮箱</th><th>数量</th><th>金额</th><th>状态</th><th>下单时间</th><th>操作</th></tr></thead><tbody id="o-rows"></tbody></table></div>
+    <div class="pager" id="o-pager"></div>
+  </div>
+</div></section>
+</main>
+
+<dialog class="dialog" id="p-dialog" aria-labelledby="pd-title">
+  <form id="p-form" novalidate>
+    <div class="dialog-head"><h3 id="pd-title">新增商品</h3><button class="close-btn" type="button" data-close aria-label="关闭">×</button></div>
+    <input type="hidden" id="pf-id">
+    <div class="field"><label for="pf-name">商品名称</label><input class="input" id="pf-name" required maxlength="60" placeholder="办公套件 · 个人版年卡"></div>
+    <div class="two-col">
+      <div class="field"><label for="pf-cat">分类</label><select class="input" id="pf-cat" required></select></div>
+      <div class="field"><label for="pf-badge">角标（可选）</label><input class="input" id="pf-badge" maxlength="6" placeholder="热销"></div>
+    </div>
+    <div class="two-col">
+      <div class="field"><label for="pf-price">售价（元）</label><input class="input" id="pf-price" type="number" min="0.01" step="0.01" required placeholder="89.00"></div>
+      <div class="field"><label for="pf-was">划线原价（可选）</label><input class="input" id="pf-was" type="number" min="0" step="0.01" placeholder="129.00"></div>
+    </div>
+    <div class="two-col">
+      <div class="field"><label for="pf-max">每单限购</label><input class="input" id="pf-max" type="number" min="1" max="100" value="5"></div>
+      <div class="field"><label for="pf-sort">排序（小的在前）</label><input class="input" id="pf-sort" type="number" value="0"></div>
+    </div>
+    <div class="field"><label for="pf-desc">商品说明</label><textarea class="input" id="pf-desc" rows="3" maxlength="500" placeholder="1 年订阅，支持 1 台电脑与 1 台手机。"></textarea></div>
+    <div class="field"><label for="pf-color">封面主题色</label><select class="input" id="pf-color"><option value="sunset">橙色</option><option value="mint">薄荷</option><option value="violet">紫色</option><option value="coral">珊瑚</option><option value="blue">蓝色</option><option value="indigo">靛青</option><option value="lime">青柠</option><option value="rose">玫红</option></select></div>
+    <div class="check-row"><label><input type="checkbox" id="pf-hot"> 在首页热门展示</label><label><input type="checkbox" id="pf-active" checked> 上架销售</label></div>
+    <p class="hint">库存由「卡密库存」中可用的卡密数量自动计算，库存为 0 时前台显示缺货。</p>
+    <p class="form-msg" id="pf-msg" role="alert"></p>
+    <div class="btn-row" style="justify-content:flex-end"><button class="btn btn-ghost" type="button" data-close>取消</button><button class="btn btn-primary" id="pf-btn" type="submit">保存商品</button></div>
+  </form>
+</dialog>
+<footer id="site-footer"></footer>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>商品详情 · 秒发 MIAOFA 自动发卡网</title>
+<meta name="description" content="查看商品说明与实时库存，填写邮箱与数量，支付后自动发放卡密。">
+<link rel="stylesheet" href="kit/lk-ui.css"><link rel="stylesheet" href="styles.css">
+<script src="kit/lk-motion.js" defer></script><script src="js/common.js" defer></script><script src="js/product.js" defer></script>
+</head>
+<body data-page="products">
+<header id="site-header"></header>
+<main class="wrap">
+  <nav class="crumbs" aria-label="面包屑"><a href="index.html">首页</a><span>/</span><a href="products.html">全部商品</a><span>/</span><a id="crumb-cat" href="products.html">分类</a><span>/</span><span id="crumb-name">商品</span></nav>
+  <div id="pd-missing" class="panel state" hidden><h2>商品不存在或已下架</h2><p class="lead" style="margin:0 auto 20px">该商品可能已被店主下架，看看其他商品吧。</p><a class="btn btn-primary" href="products.html">返回全部商品</a></div>
+  <div class="pd-grid" id="pd-main">
+    <div class="gallery"><div class="gallery-main" id="pd-gallery"><span id="pd-badge" hidden></span></div></div>
+    <div class="pd-info">
+      <span class="eyebrow" id="pd-cat">商品分类</span>
+      <h1 id="pd-name">正在加载…</h1>
+      <div class="pd-price"><span class="price" id="pd-price">—</span><span class="stock" id="pd-stock"></span></div>
+      <p class="lead" id="pd-desc"></p>
+      <div class="pd-meta"><span class="badge">⚡ 付款即发货</span><span class="badge">◈ 一卡一码</span><span class="badge">↺ 24 小时售后</span></div>
+      <div class="buy-card">
+        <div class="panel" id="out-box" hidden><h3>该商品暂时缺货</h3><p class="muted">已自动关闭下单，补货后会在首页公告通知，可先看看下方同类商品。</p></div>
+        <form id="buy-form" class="panel" novalidate hidden>
+          <p class="signed" id="signed" hidden>已登录：<b id="signed-email"></b>，订单会自动保存到个人中心。</p>
+          <div class="field"><label for="qty" id="qty-label">购买数量</label>
+            <div class="qty"><button type="button" id="qty-minus" aria-label="减少">−</button><input class="input" id="qty" name="qty" type="number" min="1" value="1" inputmode="numeric"><button type="button" id="qty-plus" aria-label="增加">＋</button></div></div>
+          <div class="field"><label for="email">接收邮箱</label><input class="input" id="email" name="email" type="email" autocomplete="email" required placeholder="name@example.com"></div>
+          <fieldset class="pay-opts"><legend id="pay-legend">支付方式</legend>
+            <label class="pay-opt"><input type="radio" name="pay" value="alipay" checked> 支付宝</label>
+            <label class="pay-opt"><input type="radio" name="pay" value="wechat"> 微信支付</label></fieldset>
+          <div class="total-row"><span>应付金额</span><b id="total">¥0.00</b></div>
+          <button class="btn btn-primary lk-shimmer" id="pay-btn" type="submit" style="width:100%">⚡ 提交订单</button>
+          <p class="hint">提交后库存为你保留 15 分钟；订单号与邮箱是找回卡密的凭证。</p>
+          <p class="form-msg" id="form-msg" role="alert"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+  <section class="tabs" aria-label="商品信息">
+    <div class="tab-list" role="tablist"><button role="tab" aria-selected="true" aria-controls="tab-desc">商品说明</button><button role="tab" aria-selected="false" aria-controls="tab-use">使用方法</button><button role="tab" aria-selected="false" aria-controls="tab-after">售后说明</button></div>
+    <div class="panel" id="tab-desc" role="tabpanel"><ul><li>卡密为虚拟商品，支付成功后自动发放，发放后不支持无理由退换。</li><li>请在下单前确认适用地区、平台与有效期。</li><li>每张卡密仅能使用一次，同一张卡密不会售出两次。</li></ul></div>
+    <div class="panel" id="tab-use" role="tabpanel" hidden><ul><li>复制结果页显示的卡密。</li><li>打开对应软件或平台的「兑换 / 激活」入口并粘贴。</li><li>如提示无效，请在 24 小时内携带订单号联系 support@miaofa.shop。</li></ul></div>
+    <div class="panel" id="tab-after" role="tabpanel" hidden><ul><li>卡密无法使用：24 小时内提供订单号与截图，核实后补发或退款。</li><li>付款后未显示卡密：在「订单查询」输入订单号与邮箱即可重新查看。</li></ul></div>
+  </section>
+  <section class="section" style="padding-inline:0;padding-bottom:0"><div class="sec-head"><div><span class="eyebrow">你可能还需要</span><h2>同类好物。</h2></div><a class="btn btn-ghost btn-sm" href="products.html">全部商品 →</a></div><div class="product-grid" id="related"></div></section>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

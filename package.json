@@ -1,0 +1,15 @@
+{
+  "name": "miaofa-shop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "秒发 MIAOFA 自动发卡网（Node.js + SQLite 前后端）",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server/index.js",
+    "test": "node --disable-warning=ExperimentalWarning --test",
+    "reset-admin": "node --disable-warning=ExperimentalWarning server/reset-admin.js"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}
